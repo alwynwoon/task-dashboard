@@ -2,7 +2,7 @@ substitutions:
   device_name: led-power-relay
   friendly_name: LED Power Relay
   # Connect the relay signal input here. GPIO 4 is a general-purpose default
-  # on many ESP32-S3 boards; choose another exposed, non-strapping GPIO if needed.
+  # on common ESP32 boards; choose another exposed, non-strapping GPIO if needed.
   relay_pin: GPIO4
 
 esphome:
@@ -16,13 +16,16 @@ esphome:
       - switch.turn_off: led_power_supply
 
 esp32:
-  board: esp32-s3-devkitc-1
+  # The connected board reports as an ESP32-D0WD-V3 on COM9.
+  board: esp32dev
   framework:
     type: arduino
 
 logger:
 
 api:
+  encryption:
+    key: !secret api_encryption_key
 
 ota:
   - platform: esphome
@@ -43,9 +46,9 @@ switch:
     name: "LED Power Supply"
     pin:
       number: ${relay_pin}
-      # Most optocoupled relay modules are active-low: LOW energizes the coil.
-      # Change to false if testing shows the module is active-high.
-      inverted: true
+      # Set the CW-025 jumper to H: HIGH energizes the coil. This ensures an
+      # unpowered ESP32 leaves the relay inactive and the NC circuit closed.
+      inverted: false
     # "Off" means the relay coil is inactive, retaining the NC connection and
     # therefore supplying power to the 24 V LEDs.
     restore_mode: ALWAYS_OFF

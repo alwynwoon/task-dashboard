@@ -122,6 +122,9 @@ dist
 .env.test.local
 .env.production.local
 
+# ESPHome credentials and API encryption keys
+secrets.yaml
+
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
