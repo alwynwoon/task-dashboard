@@ -1,0 +1,48 @@
+esphome:
+  name: led-power-relay
+  friendly_name: LED Power Relay
+  on_boot:
+    priority: 800
+    then:
+      # Leave the optocoupled relay inactive so its NC contact keeps the
+      # 24 V LED power supply energized after every restart.
+      - switch.turn_off: led_power_supply
+
+esp32:
+  # The connected board reports as an ESP32-S3 on COM10.
+  board: esp32-s3-devkitc-1
+  framework:
+    type: arduino
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  ap:
+    ssid: "LED Power Relay Fallback"
+    password: !secret fallback_ap_password
+
+captive_portal:
+
+switch:
+  - platform: gpio
+    id: led_power_supply
+    name: "LED Power Supply"
+    pin:
+      number: GPIO4
+      # Set the CW-025 jumper to H: HIGH energizes the coil. This ensures an
+      # unpowered ESP32 leaves the relay inactive and the NC circuit closed.
+      inverted: false
+    # "Off" means the relay coil is inactive, retaining the NC connection and
+    # therefore supplying power to the 24 V LEDs.
+    restore_mode: ALWAYS_OFF
